@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klasifikasi Ras Kucing</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- DISABLE CACHE -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+  </head>
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen py-6">
+    <div
+      class="bg-white p-10 rounded-3xl shadow-xl w-full max-w-2xl text-center mx-4"
+    >
+      <h1 class="text-4xl font-semibold text-gray-800 mb-6">
+        Klasifikasi Ras Kucing 🐱
+      </h1>
+
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        {% if image_file %}
+        <img
+          src="{{ url_for('static', filename='uploads/' + image_file) }}?v={{ anti_cache }}"
+          class="preview-img w-full h-64 object-cover rounded-lg mb-6 transform transition duration-300 ease-in-out hover:scale-105"
+          alt="Uploaded Image"
+        />
+        {% else %}
+        <img
+          src="https://via.placeholder.com/400x300/e2e8f0/475569?text=Pilih+Gambar+Kucing&_={{ anti_cache }}"
+          class="preview-img w-full h-64 object-cover rounded-lg mb-6"
+          alt="Placeholder"
+        />
+        {% endif %}
+
+        {% if error %}
+        <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-4">
+          {{ error }}
+        </div>
+        {% endif %}
+
+        <input
+          class="w-full p-3 mt-4 mb-6 border-2 border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+          type="file"
+          name="file"
+          id="fileInput"
+          accept="image/*"
+          required
+        />
+
+        <button
+          type="submit"
+          class="bg-green-500 text-white py-3 w-full rounded-full text-lg font-semibold hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 transition duration-300"
+          id="predictButton"
+        >
+          Prediksi Ras Kucing
+        </button>
+      </form>
+
+      {% if prediction %}
+      <div
+        class="mt-6 p-4 bg-blue-50 rounded-lg shadow-md text-lg font-semibold text-gray-800"
+      >
+        🐾 Prediksi Ras: <span class="text-green-500">{{ prediction }}</span>
+      </div>
+
+      {% if accuracy %}
+      <div class="mt-4 text-gray-700 text-base">
+        🎯 Akurasi Prediksi:
+        <span class="font-semibold text-blue-600">{{ accuracy }}%</span>
+      </div>
+      {% endif %} 
+      
+      {% if prediction_info %}
+      <div
+        class="mt-4 p-4 bg-yellow-50 rounded-lg text-left text-sm text-gray-800 leading-relaxed"
+      >
+        <h2 class="text-lg font-bold mb-2">Tentang Ras {{ prediction }}:</h2>
+        <p>{{ prediction_info }}</p>
+      </div>
+      {% endif %} 
+      {% endif %}
+
+      <div class="mt-12 text-sm text-gray-400">
+        <p>UTS Azzura & Erick &copy; 2025</p>
+      </div>
+    </div>
+
+    <script>
+      // FORCE clear any cache
+      function preventCache() {
+        fetch(window.location.href, {
+          method: 'GET',
+          headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' }
+        });
+      }
+      
+      // Run on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        preventCache();
+      });
+    
+      // Preview gambar yang diupload
+      document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            document.querySelector('.preview-img').src = e.target.result;
+          }
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Disable form saat submit untuk mencegah multiple submission
+      document.getElementById('uploadForm').addEventListener('submit', function() {
+        // Disable button
+        const button = document.getElementById('predictButton');
+        button.disabled = true;
+        button.innerHTML = '<span class="inline-block animate-spin mr-2">⟳</span> Memproses...';
+        button.classList.add('bg-gray-500');
+        button.classList.remove('bg-green-500', 'hover:bg-green-600');
+        
+        // Add random parameter to clear cache
+        const timestamp = new Date().getTime();
+        const randomParam = Math.floor(Math.random() * 1000000);
+        const formAction = `${window.location.pathname}?_cache=${timestamp}_${randomParam}`;
+        this.action = formAction;
+      });
+    </script>
+  </body>
+</html>
