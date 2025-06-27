@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Landing Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8; /* Soft blue-gray background */
+            color: #333;
+            line-height: 1.6;
+        }
+        .navbar-custom {
+            background-color: #2d3748; /* Darker gray for navbar */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50; /* Ensure navbar stays on top */
+        }
+        .navbar-link {
+            color: #cbd5e0; /* Light gray text */
+            transition: all 0.2s ease-in-out;
+            padding: 0.75rem 1.25rem; /* py-3 px-5 */
+            border-radius: 0.375rem; /* rounded-md */
+        }
+        .navbar-link:hover {
+            color: #ffffff; /* White on hover */
+            background-color: #4a5568; /* Slight background on hover */
+        }
+        .hero-section {
+            background: linear-gradient(to right, #6366f1, #8b5cf6); /* Purple-blue gradient */
+            color: white;
+            padding: 8rem 1rem;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0% 100%); /* Slight wave effect */
+        }
+        .section-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem; /* rounded-3xl */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .plot-item {
+            background-color: #f8fafc; /* Lighter background for plot cards */
+            border: 1px solid #e2e8f0; /* Light border */
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border-radius: 1rem; /* rounded-xl */
+        }
+        .plot-item:hover {
+            transform: translateY(-5px); /* Lift effect on hover */
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.1), 0 6px 10px -3px rgba(0, 0, 0, 0.08); /* More pronounced shadow */
+        }
+        .plot-item img {
+            border-radius: 0.75rem; /* rounded-xl */
+            border: 1px solid #d1d5db; /* border-gray-300 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <nav class="navbar-custom p-4">
+        <div class="container mx-auto flex justify-center space-x-8">
+            <a href="{{ url_for('landing') }}" class="navbar-link px-4 py-2">Home</a>
+            <a href="{{ url_for('predict_breed_page') }}" class="navbar-link px-4 py-2">Klasifikasi Ras Kucing</a>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container mx-auto px-4 py-8">
+            <h1 class="text-6xl font-extrabold mb-4 animate-fade-in-up">
+                Selamat Datang di Cat Shelter Insights 🐾
+            </h1>
+            <p class="text-xl max-w-3xl mx-auto mb-8 animate-fade-in-up delay-200">
+                Memahami dinamika populasi kucing di shelter dengan kekuatan <span class="font-bold">Deep Learning</span>. 
+                Temukan tren, prediksi, dan informasi menarik untuk manajemen shelter yang lebih baik!
+            </p>
+            <a href="#about-insights" class="bg-white text-purple-600 hover:bg-purple-100 font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 animate-fade-in-up delay-400">
+                Jelajahi Insights
+            </a>
+        </div>
+    </section>
+
+    <section id="about-insights" class="container mx-auto py-16 px-4 -mt-24 relative z-10">
+        <div class="section-card p-8 md:p-12 text-center">
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-6">
+                Mengapa Prediksi Populasi Kucing Penting?
+            </h2>
+            <p class="text-lg text-gray-700 max-w-4xl mx-auto mb-8">
+                Manajemen shelter hewan adalah tugas yang kompleks, membutuhkan perencanaan cermat 
+                untuk memastikan kesejahteraan setiap hewan. Fluktuasi jumlah kucing yang masuk (intake) 
+                dan keluar (outcome) dapat memengaruhi kapasitas kandang, kebutuhan makanan, hingga ketersediaan staf. 
+                Dengan memanfaatkan model Time Series LSTM, kami dapat menganalisis pola historis dan 
+                membuat prediksi, sehingga shelter dapat mengambil keputusan yang lebih tepat dan efisien.
+            </p>
+            <img src="{{ url_for('static', filename='images/kucing.jpg') }}" alt="Cat Shelter Illustration" class="mx-auto h-64 md:h-80 my-8 rounded-lg shadow-md object-contain">
+            <p class="text-md text-gray-600 max-w-3xl mx-auto">
+                Proyek ini bertujuan untuk menyediakan visualisasi dan wawasan yang mudah dipahami, 
+                membantu pengelola shelter dalam merencanakan sumber daya dan meningkatkan kualitas hidup kucing-kucing.
+            </p>
+        </div>
+    </section>
+
+    <section class="container mx-auto py-16 px-4">
+        <div class="section-card p-8 md:p-12">
+            <h2 class="text-4xl font-extrabold text-gray-800 text-center mb-10">
+                Pola dan Tren Utama Intake Kucing
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="plot-item p-6 shadow-md md:order-2">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Tren Jumlah Kucing Masuk (60 Hari Terakhir)</h3>
+                    <img src="{{ images['60_day_trend'] }}" alt="60 Day Trend" class="w-full h-auto object-cover rounded-xl shadow-sm">
+                </div>
+                <div class="md:order-1">
+                    <p class="text-gray-700 leading-relaxed mb-4 text-justify">
+                        Grafik ini menyajikan gambaran dinamis tentang jumlah kucing yang masuk 
+                        selama dua bulan terakhir. Garis tipis menunjukkan jumlah harian, 
+                        sedangkan garis tebal dan gelap adalah rata-rata pergerakan 7 hari 
+                        (moving average). Rata-rata ini membantu menghaluskan fluktuasi harian 
+                        yang tajam, sehingga tren jangka pendek lebih mudah diidentifikasi. 
+                        Wawasan ini krusial untuk keputusan operasional yang cepat dan responsif.
+                    </p>
+                    <p class="text-gray-600 text-sm italic">
+                        Melihat bagaimana rata-rata bergerak naik atau turun dapat mengindikasikan 
+                        periode lonjakan atau penurunan intake.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-16">
+                <div class="plot-item p-6 shadow-md">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Rata-rata Kucing Masuk per Hari dalam Seminggu</h3>
+                    <img src="{{ images['weekday_average'] }}" alt="Weekday Average" class="w-full h-auto object-cover rounded-xl shadow-sm">
+                </div>
+                <div>
+                    <p class="text-gray-700 leading-relaxed mb-4 text-justify">
+                        Pernahkah Anda bertanya kapan shelter paling banyak menerima kucing? 
+                        Diagram batang ini mengungkap pola musiman mingguan. Dengan melihat rata-rata 
+                        intake untuk setiap hari (Senin hingga Minggu), pengelola shelter dapat 
+                        mengantisipasi hari-hari yang lebih sibuk (misalnya, setelah akhir pekan) 
+                        atau lebih sepi. Ini memungkinkan alokasi sumber daya yang lebih optimal.
+                    </p>
+                    <p class="text-gray-600 text-sm italic">
+                        Pola mingguan seperti ini sangat berharga untuk penjadwalan staf dan perencanaan logistik jangka pendek.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mx-auto py-16 px-4">
+        <div class="section-card p-8 md:p-12">
+            <h2 class="text-4xl font-extrabold text-gray-800 text-center mb-10">
+                Performa Prediksi Model Kami
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="plot-item p-6 shadow-md md:order-2">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Prediksi Jumlah Harian</h3>
+                    <img src="{{ images['daily_prediction_trend'] }}" alt="Daily Prediction Trend" class="w-full h-auto object-cover rounded-xl shadow-sm">
+                </div>
+                <div class="md:order-1">
+                    <p class="text-gray-700 leading-relaxed mb-4 text-justify">
+                        Grafik ini adalah jantung dari kemampuan prediksi model kami. 
+                        Ia membandingkan secara langsung jumlah kucing masuk harian yang sebenarnya 
+                        (garis biru) dengan proyeksi dari model LSTM kami (garis oranye). 
+                        Semakin dekat kedua garis ini, semakin akurat model dalam menangkap 
+                        pola kompleks dalam data time series.
+                    </p>
+                    <p class="text-gray-600 text-sm italic">
+                        Model LSTM dirancang khusus untuk data sekuensial, 
+                        memungkinkan pengenalan tren dan musiman yang sulit ditangkap metode tradisional.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-16">
+                <div class="plot-item p-6 shadow-md">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Perbandingan 7 Hari Terakhir</h3>
+                    <img src="{{ images['last_7_days_comparison'] }}" alt="Last 7 Days Comparison" class="w-full h-auto object-cover rounded-xl shadow-sm">
+                </div>
+                <div>
+                    <p class="text-gray-700 leading-relaxed mb-4 text-justify">
+                        Untuk kebutuhan operasional yang sangat mendesak, 
+                        akurasi prediksi jangka pendek sangat vital. Diagram batang ini 
+                        fokus pada performa model dalam 7 hari terakhir dari periode uji. 
+                        Ini memungkinkan pengelola shelter untuk menilai kesiapan model 
+                        dalam merespons kebutuhan harian secara akurat.
+                    </p>
+                    <p class="text-gray-600 text-sm italic">
+                        Prediksi yang akurat untuk beberapa hari ke depan dapat secara signifikan 
+                        membantu dalam alokasi makanan, kandang, dan staf.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-16">
+                <div class="plot-item p-6 shadow-md md:order-2">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Total Kucing Masuk Periode Uji</h3>
+                    <img src="{{ images['total_intake_comparison'] }}" alt="Total Intake Comparison" class="w-full h-auto object-cover rounded-xl shadow-sm">
+                </div>
+                <div class="md:order-1">
+                    <p class="text-gray-700 leading-relaxed mb-4 text-justify">
+                        Selain tren harian, pemahaman tentang total volume intake 
+                        dalam periode yang lebih panjang juga penting. Diagram batang ini 
+                        membandingkan total kucing masuk aktual dengan total prediksi 
+                        selama seluruh periode pengujian. Ini memberikan indikasi tentang 
+                        seberapa baik model dalam memperkirakan kapasitas kebutuhan jangka panjang.
+                    </p>
+                    <p class="text-gray-600 text-sm italic">
+                        Estimasi total intake yang tepat mendukung perencanaan anggaran dan 
+                        program adopsi yang lebih strategis.
+                    </p>
+                </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-purple-700 py-16 px-4 text-white text-center rounded-lg shadow-xl mx-auto my-10 max-w-5xl">
+        <h2 class="text-4xl font-extrabold mb-4">Ingin Tahu Ras Kucingmu?</h2>
+        <p class="text-lg mb-8 max-w-2xl mx-auto">
+            Selain insight populasi, kami juga memiliki fitur untuk mengidentifikasi ras kucing 
+            hanya dari foto! Coba fitur klasifikasi ras kucing kami sekarang.
+        </p>
+        <a href="{{ url_for('predict_breed_page') }}" class="bg-white text-purple-700 hover:bg-purple-100 font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+            Mulai Klasifikasi
+        </a>
+    </section>
+
+    <footer class="bg-gray-800 text-gray-400 p-8 text-center mt-10">
+        <p>&copy; 2025 Deep Learning Cat Shelter Insights. Dibuat dengan ❤️ untuk kucing-kucing.</p>
+        <p class="text-sm">Tim: Azzura Lazuardy (2255301026) & Erick Alexander (2255301048)</p>
+    </footer>
+
+</body>
+</html>

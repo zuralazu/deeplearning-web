@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, url_for, jsonify
 from werkzeug.utils import secure_filename
 import torch
 import torch.nn as nn
@@ -13,7 +13,7 @@ import traceback # Import traceback untuk logging error yang lebih baik
 
 app = Flask(__name__)
 
-# Folder upload
+# Folder upload untuk klasifikasi kucing
 UPLOAD_FOLDER = 'static/uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
@@ -23,6 +23,7 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Informasi detail tentang setiap ras kucing
 breed_info = {
+    # ... (breed_info yang sudah ada, saya tidak mengubah ini)
     'Abyssinian': 'Kucing Abyssinian adalah ras yang sangat aktif dan cerdas. Mereka sangat suka bermain dan mengeksplorasi lingkungan sekitar. Bulu mereka pendek dan berwarna coklat kemerahan (ruddy), memberi mereka tampilan seperti kucing liar. Abyssinian sangat sosial dan cenderung dekat dengan pemiliknya, namun tidak terlalu suka digendong.',
     
     'American Bobtail': 'Kucing American Bobtail dikenal dengan ekor pendeknya yang unik. Mereka sangat ramah, cerdas, dan mudah dilatih. Mereka cenderung menyukai interaksi dengan manusia dan hewan lain. American Bobtail sangat lincah dan suka bermain, sangat cocok untuk keluarga dengan anak-anak.',
@@ -124,62 +125,23 @@ breed_info = {
     'York Chocolate': 'York Chocolate adalah ras yang relatif baru dengan bulu panjang coklat solid atau coklat dengan campuran putih. Mereka memiliki temperamen yang sangat ramah, penyayang, dan suka bermain. York Chocolate sangat sosial dan biasanya sangat baik dengan anak-anak dan hewan peliharaan lain. Ras ini dikembangkan di New York pada tahun 1980-an.',
     
     'Unknown Cat Breed': 'Kucing ini tidak teridentifikasi sebagai salah satu ras spesifik yang dikenal model. Mungkin ini adalah kucing campuran (domestik), ras yang jarang, atau variasi yang tidak umum. Kucing campuran seringkali memiliki kesehatan yang baik karena keragaman genetik mereka dan dapat memiliki kombinasi sifat dari berbagai ras. Setiap kucing, terlepas dari rasnya, memiliki kepribadian unik dan layak mendapatkan kasih sayang dan perawatan yang baik.',
-    'Bukan Kucing': 'Gambar yang Anda unggah kemungkinan besar bukan kucing. Mohon unggah gambar kucing untuk klasifikasi ras.' # Tambah info untuk "Bukan Kucing"
+    'Bukan Kucing': 'Gambar yang Anda unggah kemungkinan besar bukan kucing. Mohon unggah gambar kucing untuk klasifikasi ras.'
 }
 
 # Mapping indeks ke nama ras kucing
 idx_to_class = {
-    0: 'Abyssinian',
-    1: 'American Bobtail',
-    2: 'American Curl',
-    3: 'American Shorthair',
-    4: 'American Wirehair',
-    5: 'Balinese',
-    6: 'Bengal',
-    7: 'Birman',
-    8: 'Bombay',
-    9: 'British Shorthair',
-    10: 'Burmese',
-    11: 'Burmilla',
-    12: 'Chartreux',
-    13: 'Cornish Rex',
-    14: 'Devon Rex',
-    15: 'Egyptian Mau',
-    16: 'European Burmese',
-    17: 'Exotic Shorthair',
-    18: 'Havana Brown',
-    19: 'Himalayan',
-    20: 'Japanese Bobtail',
-    21: 'Javanese',
-    22: 'Korat',
-    23: 'LaPerm',
-    24: 'Maine Coon',
-    25: 'Manx',
-    26: 'Munchkin',
-    27: 'Nebelung',
-    28: 'Norwegian Forest Cat',
-    29: 'Ocicat',
-    30: 'Oriental',
-    31: 'Persian',
-    32: 'Pixiebob',
-    33: 'Ragamuffin',
-    34: 'Ragdoll',
-    35: 'Russian Blue',
-    36: 'Savannah',
-    37: 'Scottish Fold',
-    38: 'Selkirk Rex',
-    39: 'Siamese',
-    40: 'Siberian',
-    41: 'Singapura',
-    42: 'Snowshoe',
-    43: 'Somali',
-    44: 'Sphynx',
-    45: 'Tonkinese',
-    46: 'Toyger',
-    47: 'Turkish Angora',
-    48: 'Turkish Van',
-    49: 'York Chocolate',
-    50: 'Unknown Cat Breed' # Kelas yang ada saat ini
+    0: 'Abyssinian', 1: 'American Bobtail', 2: 'American Curl', 3: 'American Shorthair',
+    4: 'American Wirehair', 5: 'Balinese', 6: 'Bengal', 7: 'Birman', 8: 'Bombay',
+    9: 'British Shorthair', 10: 'Burmese', 11: 'Burmilla', 12: 'Chartreux',
+    13: 'Cornish Rex', 14: 'Devon Rex', 15: 'Egyptian Mau', 16: 'European Burmese',
+    17: 'Exotic Shorthair', 18: 'Havana Brown', 19: 'Himalayan', 20: 'Japanese Bobtail',
+    21: 'Javanese', 22: 'Korat', 23: 'LaPerm', 24: 'Maine Coon', 25: 'Manx',
+    26: 'Munchkin', 27: 'Nebelung', 28: 'Norwegian Forest Cat', 29: 'Ocicat',
+    30: 'Oriental', 31: 'Persian', 32: 'Pixiebob', 33: 'Ragamuffin', 34: 'Ragdoll',
+    35: 'Russian Blue', 36: 'Savannah', 37: 'Scottish Fold', 38: 'Selkirk Rex',
+    39: 'Siamese', 40: 'Siberian', 41: 'Singapura', 42: 'Snowshoe', 43: 'Somali',
+    44: 'Sphynx', 45: 'Tonkinese', 46: 'Toyger', 47: 'Turkish Angora', 48: 'Turkish Van',
+    49: 'York Chocolate', 50: 'Unknown Cat Breed'
 }
 
 # MobileNetV2 model for cat breed classification
@@ -193,62 +155,52 @@ class MobileNetClassifier(nn.Module):
 
 # Initialize device
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Using device: {device}")
+print(f"Using device for classification model: {device}")
 
-# Initialize model
+# Initialize classification model
 num_classes = 51 # Jumlah kelas ras kucing (termasuk 'Unknown Cat Breed')
-model = None
+classification_model = None
 
-def load_model():
-    global model
+def load_classification_model():
+    global classification_model
     try:
-        # Initialize the model
-        model = MobileNetClassifier(num_classes=num_classes, pretrained=False, model_name='mobilenetv2_100')
-        
-        # Get absolute path for model file
+        classification_model = MobileNetClassifier(num_classes=num_classes, pretrained=False, model_name='mobilenetv2_100')
         model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'best_model_mobilenetv2_100_balanced.pth')
-        print(f"Loading model from: {model_path}")
+        print(f"Loading classification model from: {model_path}")
         
-        # Verify model file exists
         if not os.path.exists(model_path):
-            print(f"Error: Model file not found at {model_path}")
+            print(f"Error: Classification model file not found at {model_path}")
             return False
         
-        # Add NumPy arrays to safe globals list (required for PyTorch 2.6+)
         torch.serialization.add_safe_globals(['numpy._core.multiarray.scalar'])
         
         try:
-            # First try with weights_only=True (safer)
             checkpoint = torch.load(model_path, map_location=device, weights_only=True)
         except Exception as e:
             print(f"Could not load with weights_only=True: {e}")
             print("Trying with weights_only=False (less secure but more compatible)")
-            # Fall back to weights_only=False (less secure but more compatible)
             checkpoint = torch.load(model_path, map_location=device, weights_only=False)
         
-        # Print checkpoint keys for debugging
-        print(f"Checkpoint keys: {checkpoint.keys() if isinstance(checkpoint, dict) else 'Not a dictionary'}")
+        print(f"Classification checkpoint keys: {checkpoint.keys() if isinstance(checkpoint, dict) else 'Not a dictionary'}")
         
-        # If checkpoint contains state_dict directly
         if 'model_state_dict' in checkpoint:
-            model.load_state_dict(checkpoint['model_state_dict'])
+            classification_model.load_state_dict(checkpoint['model_state_dict'])
         else:
-            # If checkpoint is state_dict directly
-            model.load_state_dict(checkpoint)
+            classification_model.load_state_dict(checkpoint)
         
-        model.to(device)
-        model.eval()
-        print("Model loaded successfully")
+        classification_model.to(device)
+        classification_model.eval()
+        print("Classification model loaded successfully")
         return True
     except Exception as e:
-        print(f"Error loading model: {e}")
+        print(f"Error loading classification model: {e}")
         traceback.print_exc()
         return False
 
-# Try to load the model at startup
-model_loaded = load_model()
+# Try to load the classification model at startup
+classification_model_loaded = load_classification_model()
 
-# Define transform for image preprocessing
+# Define transform for image preprocessing for classification
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -256,52 +208,40 @@ transform = transforms.Compose([
 ])
 
 # Ambang batas kepercayaan untuk menentukan apakah gambar adalah kucing
-CONFIDENCE_THRESHOLD_FOR_NON_CAT = 0.40
+CONFIDENCE_THRESHOLD_FOR_NON_CAT = 0.40 # Contoh: 40%
 
-# Function to make predictions
+# Function to make predictions for classification
 def predict_cat_breed(image_path):
     start_time = time.time()
     
     try:
-        # Open and preprocess image
         print(f"Loading image from {image_path}")
         image = Image.open(image_path).convert('RGB')
         
-        # Display image info for debugging
         print(f"Image size: {image.size}, mode: {image.mode}")
         
-        # Transform image
         image_tensor = transform(image).unsqueeze(0).to(device)
         
-        # Check if model is available and loaded correctly
-        global model, model_loaded
+        global classification_model, classification_model_loaded
         
-        # Try to reload model if not loaded
-        if model is None or not model_loaded:
-            print("Model not loaded, attempting to reload...")
-            model_loaded = load_model()
+        if classification_model is None or not classification_model_loaded:
+            print("Classification model not loaded, attempting to reload...")
+            classification_model_loaded = load_classification_model()
         
-        if model is not None and model_loaded:
-            # Ensure model is in evaluation mode
-            model.eval()
+        if classification_model is not None and classification_model_loaded:
+            classification_model.eval()
             
-            # Make prediction
             with torch.no_grad():
-                outputs = model(image_tensor)
-                
-                # Calculate probabilities with softmax
+                outputs = classification_model(image_tensor)
                 probabilities = torch.nn.functional.softmax(outputs, dim=1)
                 
-                # Get prediction with highest value
                 confidence, predicted_idx = torch.max(probabilities, 1)
                 predicted_idx = predicted_idx.item()
                 confidence_val = confidence.item()
                 
-                # Cek apakah indeks valid
                 if predicted_idx in idx_to_class:
                     predicted_breed_name = idx_to_class[predicted_idx]
                     
-                    # LOGIKA UTAMA: Cek Confidence Threshold
                     if confidence_val < CONFIDENCE_THRESHOLD_FOR_NON_CAT:
                         prediction = "Bukan Kucing"
                         prediction_info = breed_info.get("Bukan Kucing")
@@ -314,7 +254,6 @@ def predict_cat_breed(image_path):
                         print(f"Predicted: {prediction}, Confidence: {accuracy}%")
                     
                     print(f"Top 3 predictions:")
-                    # Get top 3 predictions for debugging
                     topk_values, topk_indices = torch.topk(probabilities, 3, dim=1)
                     topk_values = topk_values.squeeze().tolist()
                     topk_indices = topk_indices.squeeze().tolist()
@@ -328,19 +267,30 @@ def predict_cat_breed(image_path):
                 else:
                     print(f"Invalid prediction index: {predicted_idx}")
         
-        # If we get here, something went wrong with the model prediction
         print("Warning: Using fallback prediction due to model issues")
         raise Exception("Model prediction failed")
             
     except Exception as e:
         print(f"Error in prediction function: {str(e)}")
         traceback.print_exc()
-        
-        # Return an error message
         return None, f"Error during prediction: {str(e)}", None
 
-@app.route('/', methods=['GET', 'POST'])
-def index():
+# ROUTE UNTUK LANDING PAGE (PENGETAHUAN UMUM)
+@app.route('/') # Mengubah root ke landing page
+def landing():
+    # Pass image paths to the template (as they are static now)
+    images = {
+        'daily_prediction_trend': url_for('static', filename='images/daily_prediction_trend.png'),
+        'last_7_days_comparison': url_for('static', filename='images/last_7_days_comparison.png'),
+        'total_intake_comparison': url_for('static', filename='images/total_intake_comparison.png'),
+        'weekday_average': url_for('static', filename='images/weekday_average.png'),
+        '60_day_trend': url_for('static', filename='images/60_day_trend.png')
+    }
+    return render_template('landing.html', images=images)
+
+# ROUTE UNTUK PREDIKSI KLASIFIKASI KUCING (yang lama, ganti nama rutenya)
+@app.route('/predict_breed', methods=['GET', 'POST'])
+def predict_breed_page(): # Ganti nama fungsi agar tidak bentrok
     image_file = None
     prediction = None
     prediction_info = None
@@ -348,21 +298,18 @@ def index():
     error_msg = None
     
     if request.method == 'POST':
-        # Check if file exists
         if 'file' not in request.files:
             error_msg = "File tidak ditemukan"
-            return render_template('index.html', error=error_msg)
+            return render_template('predict_breed.html', error=error_msg)
         
         file = request.files['file']
         
-        # Check if filename is empty
         if file.filename == '':
             error_msg = "Tidak ada file yang dipilih"
-            return render_template('index.html', error=error_msg)
+            return render_template('predict_breed.html', error=error_msg)
         
         if file:
             try:
-                # Add timestamp to filename to prevent cache
                 timestamp = int(time.time())
                 filename = f"{timestamp}_{secure_filename(file.filename)}"
                 file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
@@ -370,16 +317,13 @@ def index():
                 
                 image_file = filename
                 
-                # Make prediction
                 prediction, prediction_info, accuracy = predict_cat_breed(file_path)
                 
-                # Check if prediction was successful (not None)
                 if prediction is None:
-                    error_msg = prediction_info  # Use error message from prediction function
+                    error_msg = prediction_info
                     prediction_info = None
                     accuracy = None
                 
-                # Clean up old files
                 cleanup_old_files()
                 
             except Exception as e:
@@ -387,10 +331,9 @@ def index():
                 print(f"Error in route: {str(e)}")
                 traceback.print_exc()
     
-    # Add anti-cache parameter to ensure browser does not cache
     anti_cache = int(time.time())
     
-    return render_template('index.html', 
+    return render_template('predict_breed.html',
                            image_file=image_file,
                            prediction=prediction,
                            prediction_info=prediction_info,
@@ -404,15 +347,12 @@ def cleanup_old_files():
         files = [os.path.join(app.config['UPLOAD_FOLDER'], f) for f in os.listdir(app.config['UPLOAD_FOLDER']) 
                  if os.path.isfile(os.path.join(app.config['UPLOAD_FOLDER'], f))]
         
-        # Sort by modification time
         files.sort(key=lambda x: os.path.getmtime(x), reverse=True)
         
-        # Delete old files (keep 10 most recent)
         for old_file in files[10:]:
             os.remove(old_file)
     except Exception as e:
         print(f"Error during cleanup: {str(e)}")
 
 if __name__ == '__main__':
-    # Run Flask app
     app.run(debug=True, port=5001)
