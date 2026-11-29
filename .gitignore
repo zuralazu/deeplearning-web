@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Runtime files created by the app
+prediction_log.txt
+static/uploads/*
+!static/uploads/.gitkeep
